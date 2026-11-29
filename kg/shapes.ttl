@@ -71,8 +71,8 @@ shop:MaterialShape a sh:NodeShape ;
         sh:message "A material has at most one broader material." ;
     ] .
 
-# Your turn (Section 5.4): the shape for a range. If you follow the notes you write it yourself; it is here because
-# the zip holds the end state of the stage.
+# Your turn (Section 5.4): the shape for a range. The zip holds the end state of the stage, so one way of writing
+# this shape is here. In your own repository, delete this block and write the shape yourself, as Section 5.4 asks.
 shop:RangeShape a sh:NodeShape ;
     sh:targetClass shop:Range ;
     sh:property [
