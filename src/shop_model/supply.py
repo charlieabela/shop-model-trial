@@ -116,12 +116,14 @@ def conforms(kg, config):
 
 
 def append_rows(path, rows):
-    """Add rows to the end of a CSV file, leaving every existing line as it is."""
-    text = path.read_text() if path.exists() else ""
-    with open(path, "a", newline="") as f:
+    """Add rows to the end of a CSV file, leaving every existing line as it is. The new lines end as the lines
+    of the file already do, so that a file written on Windows and one written on Linux each stay consistent."""
+    text = path.read_bytes().decode("utf-8") if path.exists() else ""
+    end = "\r\n" if "\r\n" in text else "\n"
+    with open(path, "a", newline="", encoding="utf-8") as f:
         if text and not text.endswith("\n"):
-            f.write("\n")
-        csv.writer(f, lineterminator="\n").writerows(rows)
+            f.write(end)
+        csv.writer(f, lineterminator=end).writerows(rows)
 
 
 def accept(config, batch_path):
