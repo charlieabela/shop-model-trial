@@ -21,6 +21,7 @@ import csv
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -294,16 +295,26 @@ def main(argv=None):
         print(f"A batch is needed: shop-supply {args.command} --batch incoming/harbour-cookware.csv",
               file=sys.stderr)
         return 2
-    if args.command == "plan":
-        show(plan(args.batch)[0])
-        return 0
-    if args.command == "accept":
-        return accept(config, args.batch)
-    if args.command == "source":
-        return source(args.product)
-    if args.command == "propose":
-        return propose(config, args.batch)
-    return publish(config)
+    try:
+        if args.command == "plan":
+            show(plan(args.batch)[0])
+            return 0
+        if args.command == "accept":
+            return accept(config, args.batch)
+        if args.command == "source":
+            return source(args.product)
+        if args.command == "propose":
+            return propose(config, args.batch)
+        return publish(config)
+    except ValueError as error:
+        # A row with no entry in the map, or a batch that is not registered: say which, without a traceback.
+        print(error, file=sys.stderr)
+        return 1
+    except urllib.error.URLError as error:
+        service = config["llm"]["base_url"] if args.command == "propose" else config["graphdb"]["url"]
+        print(f"No answer from {service}: {error.reason}. Is the service running, and is the address in "
+              f"config/config.yaml the right one?", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
